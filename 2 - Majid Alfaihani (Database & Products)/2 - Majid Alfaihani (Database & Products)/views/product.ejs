@@ -1,0 +1,103 @@
+<%# views/product.ejs - Product details page: gallery, info, add to cart, description, reviews with AI sentiment %>
+<%- include('partials/header') %>
+
+<nav class="breadcrumb">
+  <a href="/">Home</a> › <a href="/?category=<%= product.category_slug %>"><%= product.category %></a> › <%= product.name %>
+</nav>
+
+<section class="product-page">
+  <!-- Image gallery (multiple images) -->
+  <div class="gallery">
+    <div class="gallery-main"><img id="mainImage" src="<%= images.length ? images[0].image_url : product.image %>" alt="<%= product.name %>"></div>
+    <div class="gallery-thumbs">
+      <% images.forEach(function (img, i) { %>
+        <button type="button" class="thumb <%= i === 0 ? 'active' : '' %>" data-src="<%= img.image_url %>" aria-label="Show image <%= i + 1 %>">
+          <img src="<%= img.image_url %>" alt="">
+        </button>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- Product info + Add to cart -->
+  <div class="product-info">
+    <span class="card-brand"><%= product.brand %></span>
+    <h1><%= product.name %></h1>
+    <div class="rating-line">
+      <span class="stars" aria-label="<%= avg %> out of 5"><% for (let i = 1; i <= 5; i++) { %><%= i <= Math.round(avg) ? '★' : '☆' %><% } %></span>
+      <span><%= avg %> / 5</span> · <a href="#reviews"><%= reviews.length %> review<%= reviews.length === 1 ? '' : 's' %></a>
+    </div>
+    <p class="big-price"><%= Number(product.price).toFixed(2) %> <small>SAR</small></p>
+    <p class="lead"><%= product.summary %></p>
+
+    <p class="stock-line">
+      <% if (product.stock === 0) { %><span class="tag tag-red">Out of stock</span>
+      <% } else if (product.stock <= 5) { %><span class="tag tag-orange">Hurry! Only <%= product.stock %> left in stock</span>
+      <% } else { %><span class="tag tag-green">In stock (<%= product.stock %> available)</span><% } %>
+    </p>
+
+    <!-- Add to Cart: the server only accepts this if the user is logged in -->
+    <form action="/cart/add/<%= product.id %>" method="POST" class="add-cart">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label class="qty-label">Qty
+        <input type="number" name="quantity" value="1" min="1" max="<%= Math.max(1, Math.min(10, product.stock)) %>" <%= product.stock === 0 ? 'disabled' : '' %>>
+      </label>
+      <button type="submit" class="btn btn-primary btn-lg" <%= product.stock === 0 ? 'disabled' : '' %>>🛒 Add to Cart</button>
+    </form>
+    <% if (!currentUser) { %><p class="small muted">🔒 You need to <a href="/login">log in</a> to add items to your cart.</p><% } %>
+
+  </div>
+</section>
+
+<!-- Description -->
+<section class="section panel">
+  <h2>Description</h2>
+  <p><%= product.description %></p>
+</section>
+
+<!-- Reviews & ratings with AI sentiment analysis -->
+<section class="section panel" id="reviews">
+  <div class="section-head">
+    <h2>Reviews & ratings</h2>
+    <% if (reviews.length) { %>
+      <div class="sentiment-summary" title="AI sentiment analysis of all reviews">
+        🤖 AI sentiment:
+        <span class="tag tag-green">😊 <%= sentimentSummary.positive %> positive</span>
+        <span class="tag tag-gray">😐 <%= sentimentSummary.neutral %> neutral</span>
+        <span class="tag tag-red">😞 <%= sentimentSummary.negative %> negative</span>
+      </div>
+    <% } %>
+  </div>
+
+  <% if (currentUser && canReview) { %>
+    <form action="/product/<%= product.id %>/review" method="POST" class="form review-form validate-form" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="star-input" role="radiogroup" aria-label="Rating">
+        <% for (let i = 5; i >= 1; i--) { %>
+          <input type="radio" id="star<%= i %>" name="rating" value="<%= i %>" <%= i === 5 ? 'required' : '' %>><label for="star<%= i %>" title="<%= i %> stars">★</label>
+        <% } %>
+      </div>
+      <textarea name="comment" rows="3" required minlength="5" maxlength="1000" placeholder="What do you think about this product?"></textarea>
+      <button type="submit" class="btn btn-primary">Post review</button>
+    </form>
+  <% } else if (!currentUser) { %>
+    <p class="muted"><a href="/login">Log in</a> to write a review.</p>
+  <% } %>
+
+  <div class="reviews">
+    <% if (!reviews.length) { %><p class="muted">No reviews yet. Be the first!</p><% } %>
+    <% reviews.forEach(function (r) { %>
+      <article class="review">
+        <div class="review-head">
+          <strong><%= r.user_name %></strong>
+          <span class="stars"><% for (let i = 1; i <= 5; i++) { %><%= i <= r.rating ? '★' : '☆' %><% } %></span>
+          <span class="tag <%= r.sentiment_label === 'positive' ? 'tag-green' : r.sentiment_label === 'negative' ? 'tag-red' : 'tag-gray' %>"
+                title="AI sentiment score: <%= r.sentiment_score %>"><%= r.sentiment_label %></span>
+          <span class="muted small"><%= new Date(r.created_at).toLocaleDateString('en-GB') %></span>
+        </div>
+        <p><%= r.comment %></p>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

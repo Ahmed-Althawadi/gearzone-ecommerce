@@ -1,0 +1,19 @@
+<%# views/partials/product-card.ejs - one product box in a grid (image, name, summary, price) %>
+<a href="/product/<%= p.id %>" class="product-card">
+  <div class="card-img">
+    <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy">
+    <% if (typeof p.stock !== 'undefined' && p.stock === 0) { %><span class="tag tag-red">Out of stock</span>
+    <% } else if (typeof p.stock !== 'undefined' && p.stock <= 5) { %><span class="tag tag-orange">Only <%= p.stock %> left</span><% } %>
+  </div>
+  <div class="card-body">
+    <span class="card-brand"><%= p.brand %></span>
+    <h3 class="card-title"><%= p.name %></h3>
+    <% if (p.summary) { %><p class="card-summary"><%= p.summary %></p><% } %>
+    <div class="card-foot">
+      <span class="price"><%= Number(p.price).toFixed(2) %> <small>SAR</small></span>
+      <% if (typeof p.avg_rating !== 'undefined' && Number(p.review_count) > 0) { %>
+        <span class="rating">★ <%= p.avg_rating %> <small>(<%= p.review_count %>)</small></span>
+      <% } %>
+    </div>
+  </div>
+</a>

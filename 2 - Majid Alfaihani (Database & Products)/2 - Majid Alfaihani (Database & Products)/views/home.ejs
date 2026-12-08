@@ -1,0 +1,39 @@
+<%# views/home.ejs - Home page: banner + category filter + product grid %>
+<%- include('partials/header') %>
+
+<!-- Banner -->
+<section class="hero">
+  <div>
+    <h1>Level up your <span class="grad">setup</span>.</h1>
+    <p>Keyboards, mice, headsets, monitors and more from Razer, Logitech, HyperX, SteelSeries and other top brands.</p>
+    <a href="#products" class="btn btn-primary">Shop now</a>
+  </div>
+</section>
+
+<!-- Product grid with category filter -->
+<section class="section" id="products">
+  <div class="section-head">
+    <h2><%= q ? 'Results for "' + q + '"' : 'All products' %></h2>
+    <!-- Category filter -->
+    <form method="GET" action="/" class="inline-form">
+      <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+      <select name="category" aria-label="Category">
+        <option value="">All categories</option>
+        <% navCategories.forEach(function (c) { %>
+          <option value="<%= c.slug %>" <%= category === c.slug ? 'selected' : '' %>><%= c.name %></option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    </form>
+  </div>
+
+  <% if (products.length) { %>
+    <div class="product-grid">
+      <% products.forEach(function (p) { %><%- include('partials/product-card', { p: p }) %><% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty">😕 No products found. <a href="/">Show all products</a></div>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs><linearGradient id="g" x1="1" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff5200"/><stop offset="1" stop-color="#3a1500"/></linearGradient></defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <circle cx="300" cy="260" r="130" fill="rgba(255,255,255,0.10)"/>
+  <text x="300" y="300" font-size="145" text-anchor="middle" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">🟫</text>
+  <text x="300" y="480" font-size="30" font-weight="700" fill="#fff" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">STEELSERIES</text>
+  <text x="300" y="520" font-size="22" fill="rgba(255,255,255,0.85)" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">QcK Heavy XXL Mousepad</text>
+  <text x="300" y="60" font-size="20" fill="rgba(255,255,255,0.7)" text-anchor="middle" font-family="Segoe UI, Arial">Side view</text>
+</svg>
