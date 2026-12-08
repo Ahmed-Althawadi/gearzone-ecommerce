@@ -1,0 +1,24 @@
+<%# views/register.ejs - Registration page (client-side validation here, server-side in validationRules.js) %>
+<%- include('partials/header') %>
+
+<section class="auth-box panel">
+  <h1>Create account</h1>
+  <p class="muted">Join GearZone to shop, shop and track your orders.</p>
+  <form action="/register" method="POST" class="form validate-form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Full name <input type="text" name="name" value="<%= form.name || '' %>" required minlength="3" maxlength="100"></label>
+    <label>Email <input type="email" name="email" value="<%= form.email || '' %>" required maxlength="150"></label>
+    <div class="grid-2">
+      <label>Password <input type="password" name="password" required minlength="8"
+        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}" title="At least 8 characters with uppercase, lowercase and a number"></label>
+      <label>Confirm password <input type="password" name="confirmPassword" required data-match="password"></label>
+    </div>
+    <p class="small muted">Password: at least 8 characters, with an uppercase letter, a lowercase letter and a number.</p>
+    <label>Phone <input type="tel" name="phone" value="<%= form.phone || '' %>" required pattern="(05\d{8}|\+9665\d{8})" placeholder="05XXXXXXXX"></label>
+    <label>Address <input type="text" name="address" value="<%= form.address || '' %>" required minlength="5" maxlength="255" placeholder="Street, district, city"></label>
+    <button class="btn btn-primary btn-block" type="submit">Create account</button>
+  </form>
+  <p class="small">Already have an account? <a href="/login">Log in</a></p>
+</section>
+
+<%- include('partials/footer') %>

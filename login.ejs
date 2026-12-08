@@ -1,0 +1,16 @@
+<%# views/login.ejs - Login page %>
+<%- include('partials/header') %>
+
+<section class="auth-box panel">
+  <h1>Login</h1>
+  <p class="muted">Welcome back to GearZone.</p>
+  <form action="/login" method="POST" class="form validate-form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Email <input type="email" name="email" value="<%= form.email || '' %>" required maxlength="150" autofocus></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button class="btn btn-primary btn-block" type="submit">Login</button>
+  </form>
+  <p class="small">New here? <a href="/register">Create an account</a></p>
+</section>
+
+<%- include('partials/footer') %>
