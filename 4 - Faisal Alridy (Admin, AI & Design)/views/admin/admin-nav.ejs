@@ -1,0 +1,11 @@
+<%# views/admin/admin-nav.ejs - tabs at the top of every admin page (the current tab is highlighted) %>
+<% const tab = function (path) { return currentPath.startsWith(path) ? 'active' : ''; }; %>
+<div class="admin-head">
+  <h1 class="page-title">🛠 Admin panel</h1>
+  <nav class="admin-tabs">
+    <a href="/admin/products" class="<%= tab('/admin/products') %>">📦 Products</a>
+    <a href="/admin/orders" class="<%= tab('/admin/orders') %>">🧾 Orders</a>
+    <a href="/admin/users" class="<%= tab('/admin/users') %>">👥 Users</a>
+    <a href="/admin/coupons" class="<%= tab('/admin/coupons') %>">🏷 Coupons</a>
+  </nav>
+</div>

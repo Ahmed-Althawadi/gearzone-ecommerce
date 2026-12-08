@@ -1,0 +1,15 @@
+<%# views/partials/flash.ejs - green success / red error messages at the top of the page %>
+<% const okList = typeof success !== 'undefined' ? [].concat(success) : []; %>
+<% const errList = typeof error !== 'undefined' ? [].concat(error) : []; %>
+<% okList.forEach(function (m) { %>
+  <div class="alert alert-success" role="status">✅ <%= m %> <button class="alert-close" type="button" aria-label="Close">✕</button></div>
+<% }) %>
+<% if (errList.length) { %>
+  <div class="alert alert-error" role="alert">
+    <button class="alert-close" type="button" aria-label="Close">✕</button>
+    <% if (errList.length === 1) { %>⚠️ <%= errList[0] %><% } else { %>
+      ⚠️ Please fix the following:
+      <ul><% errList.forEach(function (m) { %><li><%= m %></li><% }) %></ul>
+    <% } %>
+  </div>
+<% } %>

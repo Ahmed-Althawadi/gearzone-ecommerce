@@ -1,0 +1,89 @@
+<%# views/partials/header.ejs - top navigation bar: logo, search bar, user menu, cart, category filter %>
+<%- include('head') %>
+<header class="site-header">
+  <div class="container header-row">
+    <!-- Logo -->
+    <a href="/" class="logo"><span class="logo-icon">🎮</span> Gear<span>Zone</span></a>
+
+    <!-- Search bar (results are shown on the home page) -->
+    <form action="/" method="GET" class="search-form" role="search">
+      <input type="search" name="q" placeholder="Search keyboards, mice, headsets..."
+             value="<%= searchQuery %>" maxlength="100" aria-label="Search products">
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+
+    <!-- Mobile menu button -->
+    <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+
+    <!-- User links -->
+    <nav class="user-nav" id="userNav">
+      <% if (currentUser) { %>
+        <a href="/cart" class="cart-link" title="Cart">🛒 <span class="hide-sm">Cart</span>
+          <% if (cartCount > 0) { %><span class="badge"><%= cartCount %></span><% } %></a>
+        <div class="dropdown">
+          <button class="dropdown-btn" type="button">👤 <%= currentUser.name.split(' ')[0] %> ▾</button>
+          <div class="dropdown-menu">
+            <% if (currentUser.role === 'admin') { %><a href="/admin">🛠 Admin Panel</a><% } %>
+            <a href="/account">My Account</a>
+            <a href="/orders">My Orders</a>
+            <form action="/logout" method="POST">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit">Logout</button>
+            </form>
+          </div>
+        </div>
+      <% } else { %>
+        <button type="button" class="btn btn-ghost btn-sm" data-open-modal="loginModal">Login</button>
+        <button type="button" class="btn btn-primary btn-sm" data-open-modal="registerModal">Register</button>
+      <% } %>
+    </nav>
+  </div>
+
+  <!-- Category filter bar -->
+  <nav class="category-bar">
+    <div class="container cat-row">
+      <a href="/">All</a>
+      <% navCategories.forEach(function (c) { %>
+        <a href="/?category=<%= c.slug %>"><%= c.icon %> <%= c.name %></a>
+      <% }) %>
+    </div>
+  </nav>
+</header>
+
+<% if (!currentUser) { %>
+<!-- Login modal (opens from the header without leaving the page) -->
+<dialog class="modal" id="loginModal">
+  <button class="modal-close" type="button" data-close-modal aria-label="Close">✕</button>
+  <h2>Welcome back</h2>
+  <p class="muted">Log in to add items to your cart.</p>
+  <form action="/login" method="POST" class="form validate-form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Email <input type="email" name="email" required maxlength="150"></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button class="btn btn-primary btn-block" type="submit">Login</button>
+    <p class="small">No account? <a href="#" data-open-modal="registerModal">Register</a></p>
+  </form>
+</dialog>
+
+<!-- Register modal -->
+<dialog class="modal" id="registerModal">
+  <button class="modal-close" type="button" data-close-modal aria-label="Close">✕</button>
+  <h2>Create your account</h2>
+  <form action="/register" method="POST" class="form validate-form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Full name <input type="text" name="name" required minlength="3" maxlength="100"></label>
+    <label>Email <input type="email" name="email" required maxlength="150"></label>
+    <div class="grid-2">
+      <label>Password <input type="password" name="password" required minlength="8"
+        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}" title="At least 8 characters with uppercase, lowercase and a number"></label>
+      <label>Confirm password <input type="password" name="confirmPassword" required data-match="password"></label>
+    </div>
+    <label>Phone <input type="tel" name="phone" required pattern="(05\d{8}|\+9665\d{8})" placeholder="05XXXXXXXX"></label>
+    <label>Address <input type="text" name="address" required minlength="5" maxlength="255"></label>
+    <button class="btn btn-primary btn-block" type="submit">Create account</button>
+  </form>
+</dialog>
+<% } %>
+
+<main class="container main">
+  <%- include('flash') %>

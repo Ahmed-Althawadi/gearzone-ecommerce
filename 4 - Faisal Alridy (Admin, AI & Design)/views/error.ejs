@@ -1,0 +1,11 @@
+<%# views/error.ejs - error page for 403 / 404 / 500 %>
+<%- include('partials/header') %>
+
+<section class="result-box failed">
+  <div class="result-icon"><%= code === 404 ? '🕹️' : code === 403 ? '🔒' : '⚠️' %></div>
+  <h1><%= code %> · <%= title %></h1>
+  <p><%= message %></p>
+  <div class="hero-actions center"><a href="/" class="btn btn-primary">Back to home</a></div>
+</section>
+
+<%- include('partials/footer') %>

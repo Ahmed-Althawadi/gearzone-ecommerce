@@ -1,0 +1,24 @@
+<%# views/admin/users.ejs - list of all registered users %>
+<%- include('../partials/header') %>
+<%- include('admin-nav') %>
+
+<div class="panel table-wrap">
+  <table class="table">
+    <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Orders</th><th>Joined</th></tr></thead>
+    <tbody>
+    <% users.forEach(function (u) { %>
+      <tr>
+        <td><%= u.id %></td>
+        <td data-label="Name"><%= u.name %></td>
+        <td data-label="Email"><%= u.email %></td>
+        <td data-label="Phone"><%= u.phone %></td>
+        <td data-label="Role"><span class="tag <%= u.role === 'admin' ? 'tag-orange' : 'tag-gray' %>"><%= u.role %></span></td>
+        <td data-label="Orders"><%= u.orders %></td>
+        <td data-label="Joined"><%= new Date(u.created_at).toLocaleDateString('en-GB') %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

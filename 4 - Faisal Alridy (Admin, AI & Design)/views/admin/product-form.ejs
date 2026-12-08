@@ -1,0 +1,59 @@
+<%# views/admin/product-form.ejs - add / edit product form with image upload %>
+<%- include('../partials/header') %>
+<%- include('admin-nav') %>
+
+<% const action = isEdit ? '/admin/products/' + product.id + '/edit' : '/admin/products/new'; %>
+<h2><%= isEdit ? 'Edit product' : 'Add a new product' %></h2>
+
+<div class="checkout-layout">
+  <!-- multipart form (for images): the CSRF token is sent in the URL because multer reads the body -->
+  <form action="<%= action %>?_csrf=<%= encodeURIComponent(csrfToken) %>" method="POST" enctype="multipart/form-data"
+        class="panel form validate-form" id="productForm" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="grid-2">
+      <label>Product name <input type="text" name="name" value="<%= product.name || '' %>" required minlength="3" maxlength="150"></label>
+      <label>Brand <input type="text" name="brand" value="<%= product.brand || '' %>" required minlength="2" maxlength="60"></label>
+    </div>
+    <label>Short summary (shown on the product card) <input type="text" name="summary" value="<%= product.summary || '' %>" required minlength="5" maxlength="255"></label>
+
+    <label>Description <textarea name="description" rows="5" required minlength="10"><%= product.description || '' %></textarea></label>
+
+    <div class="grid-3">
+      <label>Category
+        <select name="category_id" required>
+          <option value="">Choose...</option>
+          <% categories.forEach(function (c) { %>
+            <option value="<%= c.id %>" <%= String(product.category_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Price (SAR) <input type="number" name="price" step="0.01" min="0.01" value="<%= product.price || '' %>" required></label>
+      <label>Stock <input type="number" name="stock" step="1" min="0" value="<%= product.stock !== undefined ? product.stock : '' %>" required></label>
+    </div>
+
+    <label>Images (JPG / PNG / WEBP, max 2 MB each, up to 4) <%= isEdit ? '- new images are added to the current ones' : '' %>
+      <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/gif" multiple <%= isEdit ? '' : 'required' %>>
+    </label>
+
+    <div class="row-between">
+      <a href="/admin/products" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-primary"><%= isEdit ? 'Save changes' : 'Add product' %></button>
+    </div>
+  </form>
+
+  <% if (isEdit) { %>
+  <!-- current images of this product -->
+  <aside class="panel">
+    <h3>Current images</h3>
+    <div class="image-list">
+      <% images.forEach(function (img) { %>
+        <div class="image-item">
+          <img src="<%= img.image_url %>" alt="">
+        </div>
+      <% }) %>
+    </div>
+  </aside>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

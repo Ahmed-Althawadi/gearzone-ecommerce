@@ -1,0 +1,20 @@
+<%# views/partials/footer.ejs - site footer + scripts %>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a href="/" class="logo"><span class="logo-icon">🎮</span> Gear<span>Zone</span></a>
+      <p class="muted">Your one-stop shop for PC & gaming accessories in Saudi Arabia.</p>
+    </div>
+    <div>
+      <h4>Shop</h4>
+      <% navCategories.slice(0, 5).forEach(function (c) { %><a href="/?category=<%= c.slug %>"><%= c.name %></a><% }) %>
+    </div>
+  </div>
+  <div class="container footer-bottom">© <%= new Date().getFullYear() %> GearZone · ITAP 4371 E-Commerce Project · Prices in SAR</div>
+</footer>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

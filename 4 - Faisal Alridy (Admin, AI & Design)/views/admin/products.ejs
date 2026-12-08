@@ -1,0 +1,39 @@
+<%# views/admin/products.ejs - list of all products with edit / delete buttons %>
+<%- include('../partials/header') %>
+<%- include('admin-nav') %>
+
+<div class="section-head">
+  <form method="GET" action="/admin/products" class="inline-form">
+    <input type="search" name="q" value="<%= q %>" placeholder="Search products..." aria-label="Search products">
+    <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+  </form>
+  <a href="/admin/products/new" class="btn btn-primary">+ Add product</a>
+</div>
+
+<div class="panel table-wrap">
+  <table class="table">
+    <thead><tr><th></th><th>Name</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+    <tbody>
+    <% products.forEach(function (p) { %>
+      <tr>
+        <td><img src="<%= p.image %>" alt="" class="thumb-sm"></td>
+        <td data-label="Name"><a href="/product/<%= p.id %>"><%= p.name %></a></td>
+        <td data-label="Brand"><%= p.brand %></td>
+        <td data-label="Category"><%= p.category %></td>
+        <td data-label="Price"><%= Number(p.price).toFixed(2) %></td>
+        <td data-label="Stock"><span class="tag <%= p.stock === 0 ? 'tag-red' : p.stock <= 5 ? 'tag-orange' : 'tag-green' %>"><%= p.stock %></span></td>
+        <td class="actions">
+          <a href="/admin/products/<%= p.id %>/edit" class="btn btn-ghost btn-sm">Edit</a>
+          <form action="/admin/products/<%= p.id %>/delete" method="POST" class="confirm-form" data-confirm="Delete this product?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% if (!products.length) { %><p class="muted">No products found.</p><% } %>
+</div>
+
+<%- include('../partials/footer') %>

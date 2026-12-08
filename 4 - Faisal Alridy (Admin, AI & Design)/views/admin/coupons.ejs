@@ -1,0 +1,39 @@
+<%# views/admin/coupons.ejs - manage discounts: create and delete coupon codes %>
+<%- include('../partials/header') %>
+<%- include('admin-nav') %>
+
+<div class="checkout-layout">
+  <!-- Coupons list -->
+  <div class="panel table-wrap">
+    <table class="table">
+      <thead><tr><th>Code</th><th>Discount</th><th>Times used</th><th></th></tr></thead>
+      <tbody>
+      <% coupons.forEach(function (c) { %>
+        <tr>
+          <td data-label="Code"><code><%= c.code %></code></td>
+          <td data-label="Discount"><%= Number(c.discount_percent) %>%</td>
+          <td data-label="Used"><%= c.times_used %></td>
+          <td class="actions">
+            <form action="/admin/coupons/<%= c.id %>/delete" method="POST" class="confirm-form" data-confirm="Delete coupon <%= c.code %>?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+    <% if (!coupons.length) { %><p class="muted">No coupons yet.</p><% } %>
+  </div>
+
+  <!-- New coupon form -->
+  <form action="/admin/coupons" method="POST" class="panel form validate-form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2>New coupon</h2>
+    <label>Code <input type="text" name="code" value="<%= form.code || '' %>" required minlength="3" maxlength="30" pattern="[A-Za-z0-9]+" placeholder="SUMMER20"></label>
+    <label>Discount (%) <input type="number" name="discount_percent" step="1" min="1" max="100" value="<%= form.discount_percent || '' %>" required></label>
+    <button type="submit" class="btn btn-primary btn-block">Create coupon</button>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

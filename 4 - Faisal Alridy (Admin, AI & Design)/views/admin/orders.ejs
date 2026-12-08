@@ -1,0 +1,24 @@
+<%# views/admin/orders.ejs - all orders (open one to change its status) %>
+<%- include('../partials/header') %>
+<%- include('admin-nav') %>
+
+<div class="panel table-wrap">
+  <table class="table">
+    <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    <% orders.forEach(function (o) { %>
+      <tr>
+        <td data-label="Order">#<%= o.id %></td>
+        <td data-label="Customer"><%= o.customer %><br><small class="muted"><%= o.email %></small></td>
+        <td data-label="Total"><%= Number(o.total).toFixed(2) %> SAR</td>
+        <td data-label="Status"><span class="status status-<%= o.status %>"><%= o.status %></span></td>
+        <td data-label="Date"><%= new Date(o.created_at).toLocaleDateString('en-GB') %></td>
+        <td><a href="/admin/orders/<%= o.id %>" class="btn btn-ghost btn-sm">Manage</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+  <% if (!orders.length) { %><p class="muted">No orders found.</p><% } %>
+</div>
+
+<%- include('../partials/footer') %>
