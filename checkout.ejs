@@ -1,0 +1,87 @@
+<%# views/checkout.ejs - Checkout: items + quantity, coupon, shipping form, payment method, order summary %>
+<%- include('partials/header') %>
+
+<h1 class="page-title">Checkout</h1>
+<% const f = function (key, fallback) { return form && form[key] !== undefined ? form[key] : (fallback || ''); }; %>
+
+<div class="checkout-layout">
+  <div>
+    <!-- Step 1: products in the cart (with quantity update) -->
+    <section class="panel">
+      <h2>1. Your items</h2>
+      <% items.forEach(function (i) { %>
+        <div class="checkout-item">
+          <img src="<%= i.image %>" alt="">
+          <div class="grow"><strong><%= i.name %></strong><br><small class="muted"><%= Number(i.price).toFixed(2) %> SAR each</small></div>
+          <form action="/cart/update/<%= i.id %>" method="POST" class="qty-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="back" value="checkout">
+            <input type="number" name="quantity" value="<%= i.quantity %>" min="1" max="<%= i.stock %>" aria-label="Quantity">
+            <button class="btn btn-ghost btn-sm" type="submit">Update</button>
+          </form>
+          <strong class="line-total"><%= Number(i.line_total).toFixed(2) %></strong>
+        </div>
+      <% }) %>
+    </section>
+
+    <!-- Step 2: shipping address + payment (this is the main order form) -->
+    <form action="/checkout" method="POST" class="panel form validate-form" id="checkoutForm" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <h2>2. Shipping address</h2>
+      <div class="grid-2">
+        <label>Full name <input type="text" name="full_name" required minlength="3" maxlength="100" value="<%= f('full_name', user.name) %>"></label>
+        <label>Phone <input type="tel" name="phone" required pattern="(05\d{8}|\+9665\d{8})" placeholder="05XXXXXXXX" value="<%= f('phone', user.phone) %>"></label>
+      </div>
+      <label>Street address <input type="text" name="shipping_address" required minlength="5" maxlength="255" value="<%= f('shipping_address', user.address) %>"></label>
+      <label>City
+        <select name="city" required>
+          <option value="">Choose a city</option>
+          <% ['Riyadh','Jeddah','Dammam','Al Khobar','Dhahran','Mecca','Medina','Abha','Tabuk','Other'].forEach(function (c) { %>
+            <option <%= f('city') === c ? 'selected' : '' %>><%= c %></option>
+          <% }) %>
+        </select>
+      </label>
+
+      <h2>3. Payment method</h2>
+      <label class="radio-card">
+        <input type="radio" name="payment_method" value="cod" checked required>
+        <span>💵 <strong>Cash on Delivery</strong><br><small class="muted">Pay in cash when your order arrives.</small></span>
+      </label>
+      <label class="radio-card disabled">
+        <input type="radio" disabled>
+        <span>💳 Credit card <small class="muted">(coming soon)</small></span>
+      </label>
+    </form>
+  </div>
+
+  <!-- Order summary + coupon -->
+  <aside class="panel summary">
+    <h2>Order summary</h2>
+    <div class="sum-row"><span>Subtotal (<%= items.reduce(function (s, i) { return s + i.quantity; }, 0) %> items)</span><span><%= Number(subtotal).toFixed(2) %> SAR</span></div>
+    <% if (coupon) { %>
+      <div class="sum-row text-green"><span>Discount (<%= coupon.code %>)</span><span>-<%= Number(discount).toFixed(2) %> SAR</span></div>
+    <% } %>
+    <div class="sum-row total"><span>Total</span><strong><%= Number(total).toFixed(2) %> SAR</strong></div>
+
+    <!-- Coupon code -->
+    <% if (coupon) { %>
+      <form action="/checkout/coupon/remove" method="POST" class="coupon-applied">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <span>🏷 <strong><%= coupon.code %></strong> applied</span>
+        <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+      </form>
+    <% } else { %>
+      <form action="/checkout/coupon" method="POST" class="coupon-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="text" name="code" placeholder="Coupon code" maxlength="30" required aria-label="Coupon code">
+        <button type="submit" class="btn btn-ghost">Apply</button>
+      </form>
+      <p class="small muted">Try <code>WELCOME10</code></p>
+    <% } %>
+
+    <button type="submit" form="checkoutForm" class="btn btn-primary btn-block btn-lg">Place order (<%= Number(total).toFixed(2) %> SAR)</button>
+    <p class="small muted center">🔒 Your information is protected.</p>
+  </aside>
+</div>
+
+<%- include('partials/footer') %>
