@@ -1,0 +1,48 @@
+<%# views/order-details.ejs - One order: items, totals, shipping. Used by customers AND admins (adminView) %>
+<%- include('partials/header') %>
+
+<% if (adminView) { %><nav class="breadcrumb"><a href="/admin">Admin</a> › <a href="/admin/orders">Orders</a> › #<%= order.id %></nav>
+<% } else { %><nav class="breadcrumb"><a href="/account">My account</a> › <a href="/orders">Orders</a> › #<%= order.id %></nav><% } %>
+
+<div class="section-head">
+  <h1 class="page-title">Order #<%= order.id %></h1>
+  <span class="status status-<%= order.status %>"><%= order.status %></span>
+</div>
+
+<div class="checkout-layout">
+  <section class="panel">
+    <h2>Items</h2>
+    <% items.forEach(function (i) { %>
+      <div class="checkout-item">
+        <img src="<%= i.image %>" alt="">
+        <div class="grow"><a href="/product/<%= i.product_id %>"><%= i.name %></a><br><small class="muted"><%= i.quantity %> × <%= Number(i.unit_price).toFixed(2) %> SAR</small></div>
+        <strong><%= (i.quantity * i.unit_price).toFixed(2) %></strong>
+      </div>
+    <% }) %>
+  </section>
+
+  <aside class="panel summary">
+    <h2>Summary</h2>
+    <div class="sum-row"><span>Date</span><span><%= new Date(order.created_at).toLocaleString('en-GB') %></span></div>
+    <div class="sum-row"><span>Subtotal</span><span><%= Number(order.subtotal).toFixed(2) %> SAR</span></div>
+    <% if (Number(order.discount) > 0) { %><div class="sum-row text-green"><span>Discount <%= order.coupon_code ? '(' + order.coupon_code + ')' : '' %></span><span>-<%= Number(order.discount).toFixed(2) %> SAR</span></div><% } %>
+    <div class="sum-row total"><span>Total</span><strong><%= Number(order.total).toFixed(2) %> SAR</strong></div>
+    <h3>Ship to</h3>
+    <p><%= order.full_name %><br><%= order.shipping_address %>, <%= order.city %><br><%= order.phone %></p>
+    <p class="muted small">Payment: Cash on Delivery</p>
+
+    <% if (adminView) { %>
+      <!-- Admin only: change the order status -->
+      <p class="small muted">Customer: <%= order.customer %> (<%= order.email %>)</p>
+      <form action="/admin/orders/<%= order.id %>/status" method="POST" class="inline-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <select name="status" aria-label="Order status">
+          <% STATUSES.forEach(function (s) { %><option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= s %></option><% }) %>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Update status</button>
+      </form>
+    <% } %>
+  </aside>
+</div>
+
+<%- include('partials/footer') %>
