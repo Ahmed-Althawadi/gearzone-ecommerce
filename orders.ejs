@@ -1,0 +1,28 @@
+<%# views/orders.ejs - Order history of the logged-in user %>
+<%- include('partials/header') %>
+
+<h1 class="page-title">📦 My orders</h1>
+
+<% if (!orders.length) { %>
+  <div class="empty">You have no orders yet. <a href="/">Start shopping</a></div>
+<% } else { %>
+  <div class="panel">
+    <table class="table">
+      <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      <% orders.forEach(function (o) { %>
+        <tr>
+          <td data-label="Order">#<%= o.id %></td>
+          <td data-label="Date"><%= new Date(o.created_at).toLocaleDateString('en-GB') %></td>
+          <td data-label="Items"><%= o.item_count %></td>
+          <td data-label="Total"><%= Number(o.total).toFixed(2) %> SAR</td>
+          <td data-label="Status"><span class="status status-<%= o.status %>"><%= o.status %></span></td>
+          <td><a href="/orders/<%= o.id %>" class="btn btn-ghost btn-sm">Details</a></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>
